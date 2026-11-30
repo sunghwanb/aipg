@@ -1,6 +1,33 @@
-# 선물현황 · 음료 주문 백업
+# 선물현황 · 음료 주문
 
-2026-11-30 기준 사본입니다. 저장소는 **비공개(Private)** 로 두세요.
+## GitHub Pages에서 쓰기
+GitHub Pages는 PHP를 실행하지 못하므로, 서버 역할은 Firebase(`index.html`과 같은 `worksheet-f7a63` 프로젝트)가 합니다.
+
+| 화면 | 주소 |
+|---|---|
+| 선물현황 | https://sunghwanb.github.io/aipg/ar/present.html |
+| 음료 주문 | https://sunghwanb.github.io/aipg/ar/blackpaper.html |
+| 음료 주문 관리자 | https://sunghwanb.github.io/aipg/ar/blackpaperresult.html |
+
+### 처음 한 번만 하는 설정 (https://console.firebase.google.com)
+1. **Authentication → 로그인 방법**: `익명`과 `이메일/비밀번호`를 켭니다.
+2. **Authentication → 사용자 → 사용자 추가**: 관리자 계정을 만들고 **사용자 UID**를 복사합니다.
+3. **Firestore Database → 데이터 → 컬렉션 시작**: 컬렉션 ID `admins`, 문서 ID는 복사한 UID. 필드는 아무거나 하나(예: `name`)를 넣습니다.
+4. **Firestore Database → 규칙**: 지금 있는 규칙은 지우지 말고, `firestore.rules`에서 `===== 상일여고 친목회 =====` 아래의 내용을 `match /databases/{database}/documents {` 안에 붙여 넣고 **게시**합니다.
+5. 음료 주문 관리자 화면에 로그인해 명단과 마감 시각을 넣습니다.
+6. 선물현황 아래 **관리자 모드**에 로그인해 팀을 만듭니다. 선물 목록은 `backup/gifts.json`에서 자동으로 시작합니다.
+
+### 서버판(PHP)과 달라진 점
+- 관리자는 숫자 비밀번호 대신 **이메일/비밀번호**로 로그인합니다.
+- 주문 수정·취소는 주문한 **같은 폰의 같은 브라우저**에서만 됩니다.
+- 마감과 1인 1잔은 보안 규칙이 지킵니다. 다만 명단과 다르게 적은 이름(띄어쓰기 등)의 팀별 마감과 동일인 판단은 화면에서만 확인합니다.
+- 서버에 있던 명단·주문·팀 구성은 옮겨지지 않습니다. 새로 입력해야 합니다.
+
+---
+
+# PHP 서버판 백업
+
+2026-11-30 기준 사본입니다. 아래 내용은 직접 운영하는 PHP 서버로 복원할 때만 필요합니다. 지금의 `ar/` 화면은 Firebase용으로 바뀌었으므로, 서버판 화면은 커밋 `4bd81d4`의 파일을 쓰세요.
 
 ## 들어 있는 것
 | 폴더 | 내용 |

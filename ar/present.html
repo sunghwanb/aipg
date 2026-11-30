@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="상일여고 친목회 선물현황">
   <meta property="og:description" content="팀별 선택 결과와 남은 선물 수량을 실시간으로 확인하세요.">
-  <meta property="og:image" content="https://ar.shcom.cloud/present-img/og.jpg?v=1">
+  <meta property="og:image" content="https://sunghwanb.github.io/aipg/ar/present-img/og.jpg?v=1">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <script>
@@ -27,7 +27,7 @@
 </head>
 <body>
   <main class="page">
-    <a class="open-outside" href="kakaotalk://web/openExternal?url=https%3A%2F%2Far.shcom.cloud%2Fpresent.html">브라우저에서 열기</a>
+    <a class="open-outside" href="kakaotalk://web/openExternal?url=https%3A%2F%2Fsunghwanb.github.io%2Faipg%2Far%2Fpresent.html">브라우저에서 열기</a>
     <header class="hero">
       <h1>상일여고 친목회 선물현황</h1>
       <p>팀별 선택 결과와 남은 선물 수량을 실시간으로 확인하세요.</p>
@@ -102,13 +102,14 @@
     <form class="modal-card" id="loginForm">
       <button class="modal-close" id="loginClose" type="button" aria-label="닫기">×</button>
       <p class="eyebrow">ADMIN ACCESS</p><h2 id="loginTitle">관리자 모드</h2>
-      <label><span>비밀번호</span><input id="password" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+      <label style="display:block;margin-bottom:12px"><span>이메일</span><input id="email" type="email" autocomplete="username" required></label>
+      <label><span>비밀번호</span><input id="password" type="password" autocomplete="current-password" required></label>
       <p class="error" id="loginError"></p>
       <button class="primary wide" type="submit">확인</button>
     </form>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="present.js?v=18"></script>
+  <script type="module" src="present.js?v=19"></script>
 </body>
 </html>

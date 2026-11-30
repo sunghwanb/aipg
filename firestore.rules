@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ※ 이미 쓰는 규칙(index.html의 quizResults 등)은 지우지 말고, 아래 내용을 그 규칙 안에 "추가"하세요.
+
+    // ===== 상일여고 친목회 (ar/) =====
+    function clubSignedIn() { return request.auth != null; }
+    function isClubAdmin() { return clubSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+
+    // 관리자 목록은 Firebase 콘솔에서만 추가한다. 문서 ID = 관리자 계정의 UID
+    match /admins/{uid} {
+      allow get: if clubSignedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /presentPublic/{id} { allow read: if true; allow write: if isClubAdmin(); }
+    match /presentAdmin/{id}  { allow read, write: if isClubAdmin(); }
+    match /bpPublic/{id}      { allow read: if true; allow write: if isClubAdmin(); }
+    match /bpAdmin/{id}       { allow read, write: if isClubAdmin(); }
+
+    // ----- 음료 주문 -----
+    function bpTeamOpen(c, t) {
+      return c.open[t] == true && (c.closeTs[t] == null || request.time < c.closeTs[t]);
+    }
+    function bpWindowOpen(c, t) {
+      return t == 0 ? (bpTeamOpen(c, '1') || bpTeamOpen(c, '2')) : bpTeamOpen(c, string(t));
+    }
+    // 관리자가 팀을 정해 둔 주문은 그 팀, 아니면 명단의 이름과 똑같을 때 그 팀의 마감을 따른다
+    function bpCanOrder(name, team) {
+      let path = /databases/$(database)/documents/bpPublic/config;
+      return !exists(path) || bpWindowOpen(get(path).data, team != 0 ? team : get(path).data.deadline.get(name, 0));
+    }
+    function bpValid(d) {
+      return d.keys().hasOnly(['uid', 'name', 'item', 'temp', 'shot', 'team', 'picked', 'memo', 'createdAt', 'updatedAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
+        && d.item is string && d.item.size() <= 30
+        && d.temp in ['ICE', 'HOT']
+        && d.shot is bool
+        && d.team in [0, 1, 2]
+        && d.updatedAt == request.time;
+    }
+
+    match /bpOrders/{orderId} {
+      allow read: if isClubAdmin() || (clubSignedIn() && resource.data.uid == request.auth.uid);
+
+      // 같은 사람 이름의 문서가 이미 있으면 create가 아니라 update가 되어 거절된다 (1인 1잔)
+      allow create: if isClubAdmin() || (clubSignedIn()
+        && bpValid(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.team == 0
+        && request.resource.data.picked == false
+        && request.resource.data.memo == ''
+        && request.resource.data.createdAt == request.time
+        && bpCanOrder(request.resource.data.name, 0));
+
+      allow update: if isClubAdmin() || (clubSignedIn()
+        && resource.data.uid == request.auth.uid
+        && bpValid(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'item', 'temp', 'shot', 'team', 'updatedAt'])
+        && (request.resource.data.team == resource.data.team || request.resource.data.team == 0)
+        && resource.data.picked == false
+        && bpCanOrder(resource.data.name, resource.data.team)
+        && bpCanOrder(request.resource.data.name, request.resource.data.team));
+
+      allow delete: if isClubAdmin() || (clubSignedIn()
+        && resource.data.uid == request.auth.uid
+        && resource.data.picked == false
+        && bpCanOrder(resource.data.name, resource.data.team));
+    }
+  }
+}

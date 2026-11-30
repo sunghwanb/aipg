@@ -90,13 +90,16 @@
 <body>
 <main class="board">
   <div class="logo">BLACK PAPER</div>
-  <div class="sub"><span class="badge">주문 결과 · 관리자</span><small>15초마다 자동 새로고침 · <a href="blackpaper.html" target="_blank" style="color:var(--yellow)">주문 페이지</a> (선발대·후발대는 이름으로 자동 구분)</small></div>
+  <div class="sub"><span class="badge">주문 결과 · 관리자</span><small>실시간 자동 갱신 · <a href="blackpaper.html" target="_blank" style="color:var(--yellow)">주문 페이지</a> (선발대·후발대는 이름으로 자동 구분)</small></div>
   <div id="app"><p class="note">불러오는 중…</p></div>
 </main>
 <div class="modal" id="modal"><div class="box ed" id="mbox"></div></div>
-<script>
-(() => {
-  const API = 'blackpaper_api.php';
+<script type="module">
+  import { connect, watchAdmin, adminLogin, adminLogout } from './firebase.js';
+  import { adminStore } from './bp-store.js';
+
+  const fb = connect('ar-admin');
+  const store = adminStore(fb);
   const $ = id => document.getElementById(id);
   const won = n => n.toLocaleString('ko-KR') + '원';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -110,45 +113,38 @@
   const badge = (t, txt) => `<span class="tm t${t}">${txt || short(t)}</span>`;
   const sumOf = a => a.reduce((x, o) => x + o.price, 0);
 
-  /* 관리자 비밀번호는 한 번만 묻고, 서버가 준 키를 이 기기에 저장해 둔다 */
-  const KEY = 'bp_admin_key';
+  /* 관리자 계정으로 한 번 로그인하면 이 브라우저에 로그인 상태가 남는다 */
   const ORDER_URL = new URL('blackpaper.html', location.href).href;
   async function api(body) {
-    const h = { 'X-BP-Key': localStorage.getItem(KEY) || '' };
-    if (body) h['Content-Type'] = 'application/json';
-    const r = await fetch(body ? API : `${API}?action=list`, body
-      ? { method: 'POST', headers: h, body: JSON.stringify(body) }
-      : { cache: 'no-store', headers: h });
-    const d = await r.json();
-    if (r.status === 401) { localStorage.removeItem(KEY); showLogin(); throw 0; }
-    if (!d.ok) { alert(d.error || '실패'); throw 0; }
-    return d;
+    try { await store.run(body); }
+    catch (e) { alert(e.message); throw e; }
   }
   function showLogin() {
-    editing = true;   // 비밀번호 입력 중엔 자동 새로고침이 화면을 덮지 않게
-    $('app').innerHTML = `<div class="login"><p class="closed" style="padding:0 0 14px">관리자 비밀번호</p>
-      <form id="pwf" style="max-width:260px;margin:0 auto" class="ed"><input id="pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="비밀번호" style="text-align:center;font-size:22px">
+    editing = true;   // 로그인 중엔 자동 갱신이 화면을 덮지 않게
+    if ($('pwf')) return;
+    $('app').innerHTML = `<div class="login"><p class="closed" style="padding:0 0 14px">관리자 로그인</p>
+      <form id="pwf" style="max-width:260px;margin:0 auto" class="ed"><input id="email" type="email" autocomplete="username" placeholder="이메일" required>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" required style="margin-top:8px">
       <button class="btn" style="width:100%;margin-top:10px">확인</button><p class="err" id="pwErr"></p></form></div>`;
-    $('pw').focus();
+    $('email').focus();
     $('pwf').onsubmit = async e => {
-      e.preventDefault();
-      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'admin_login', pw: $('pw').value }) });
-      const d = await r.json();
-      if (!d.ok) { $('pwErr').textContent = d.error || '실패'; $('pw').value = ''; $('pw').focus(); return; }
-      localStorage.setItem(KEY, d.key); editing = false; load();
+      e.preventDefault(); $('pwErr').textContent = '';
+      try { await adminLogin(fb, $('email').value, $('pw').value); }
+      catch (error) { $('pwErr').textContent = error.message; $('pw').value = ''; }
     };
   }
 
-  async function load() {
+  function load() {
     if (editing) return;
-    try { D = await api(); draw(); } catch (e) {}
+    const next = store.snapshot();
+    if (next) { D = next; draw(); }
   }
 
   function draw() {
     const noTeam = D.orders.filter(o => o.team === 0).length;
     if (tab === '0' && !noTeam) tab = 'all';
     // 통합 탭은 선발 → 후발 → 미분류 순으로 묶어서 보여준다
-    const list = D.orders.filter(o => tab === 'all' || o.team === +tab).sort((a, b) => TEAMS.indexOf(a.team) - TEAMS.indexOf(b.team) || a.id - b.id);
+    const list = D.orders.filter(o => tab === 'all' || o.team === +tab).sort((a, b) => TEAMS.indexOf(a.team) - TEAMS.indexOf(b.team) || a.seq - b.seq);
     const parts = TEAMS.map(t => ({ t, list: list.filter(o => o.team === t) })).filter(p => p.list.length);
     const total = list.reduce((a, o) => a + o.price, 0), picked = list.filter(o => o.picked).length;
     // 같은 음료(메뉴+온도+샷)끼리 묶어서 "몇 잔, 누가" — 카운터에 주문할 때·음료 나눠줄 때 그대로 보면 되게
@@ -186,12 +182,13 @@
       <p class="note" style="margin:0 0 8px">마감은 명단의 이름에 따라 팀별로 적용돼요. 미분류는 한 팀이라도 열려 있으면 접수돼요.</p>
       <div class="ctl">
         <button class="btn ghost" id="copy">주문서 복사</button>
-        <button class="btn" id="add">+ 주문 추가</button></div>
+        <button class="btn" id="add">+ 주문 추가</button>
+        <button class="btn ghost" id="logout">로그아웃</button></div>
 
       <details class="share"><summary>📣 단톡방 공유용 링크·QR</summary>
         <div class="shr"><b>주문 페이지 (하나로 통합)</b><span>${esc(ORDER_URL)}</span>
           <button class="mini" data-copy="${esc(ORDER_URL)}">링크 복사</button>
-          <a class="mini" href="blackpaper-qr-all.png?v=2" target="_blank" download="blackpaper-qr.png">QR 이미지</a></div>
+          <a class="mini" href="blackpaper-qr-all.png?v=3" target="_blank" download="blackpaper-qr.png">QR 이미지</a></div>
         <p class="note">이미지를 열고 길게 눌러 저장한 뒤 단톡방에 올리면 돼요.</p></details>
 
       <div class="sec"><h2>CHECK · 명단 대조</h2></div>
@@ -201,7 +198,7 @@
       ${gs.length ? gs.map(g => `<div class="grp"><div class="hd"><b>${esc(label(g.o))}</b>
           <span class="s">${won(g.o.price)} × ${g.list.length}</span><span class="q">${g.list.length}잔</span></div>
           ${tab === 'all' ? `<div class="s memo">${TEAMS.map(t => [t, g.list.filter(o => o.team === t).length]).filter(x => x[1]).map(([t, n]) => `${short(t)} ${n}잔`).join(' · ')}</div>` : ''}
-          <div class="who">${[...g.list].sort((a, b) => TEAMS.indexOf(a.team) - TEAMS.indexOf(b.team) || a.id - b.id).map(o => `<label class="${o.picked ? 'done' : ''}"><input type="checkbox" data-pick="${o.id}" ${o.picked ? 'checked' : ''}>
+          <div class="who">${[...g.list].sort((a, b) => TEAMS.indexOf(a.team) - TEAMS.indexOf(b.team) || a.seq - b.seq).map(o => `<label class="${o.picked ? 'done' : ''}"><input type="checkbox" data-pick="${esc(o.id)}" ${o.picked ? 'checked' : ''}>
             ${tab === 'all' ? badge(o.team, o.team === 1 ? '선' : o.team === 2 ? '후' : '?') : ''}${esc(o.name)}</label>`).join('')}</div></div>`).join('')
         : '<p class="note">아직 주문이 없어요.</p>'}
 
@@ -209,19 +206,20 @@
       <div class="olist">${list.map((o, i) => `${tab === 'all' && (!i || list[i - 1].team !== o.team) ? (p => `<div class="teamhd"><span>${esc(teamName(o.team))}</span><span>${p.list.length}잔 · ${won(sumOf(p.list))}</span></div>`)(parts.find(p => p.t === o.team)) : ''}<div class="ord"><span class="no">${tab === 'all' ? list.slice(0, i + 1).filter(x => x.team === o.team).length : i + 1}</span>
         <span class="who2">${tab === 'all' ? badge(o.team) : ''}${esc(o.name)}</span><span class="pr">${won(o.price)}</span>
         <span class="dr">${esc(label(o))}${o.memo ? ` <span class="memo">· ${esc(o.memo)}</span>` : ''}</span>
-        <span class="acts2"><button class="mini" data-edit="${o.id}">수정</button><button class="mini del" data-del="${o.id}">삭제</button></span>
+        <span class="acts2"><button class="mini" data-edit="${esc(o.id)}">수정</button><button class="mini del" data-del="${esc(o.id)}">삭제</button></span>
         <span class="meta">${o.created_at.slice(5, 16)}${o.updated_at !== o.created_at ? ' · 수정 ' + o.updated_at.slice(11, 16) : ''}</span></div>`).join('')}</div>
       ${list.length ? `<div class="sum"><span>합계 ${list.length}잔</span><b>${won(total)}</b></div>` : ''}`;
 
     document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; localStorage.setItem('bp_tab', tab); draw(); });
-    document.querySelectorAll('[data-pick]').forEach(c => c.onchange = async () => { await api({ action: 'pick', id: +c.dataset.pick, picked: c.checked }); load(); });
+    document.querySelectorAll('[data-pick]').forEach(c => c.onchange = async () => { await api({ action: 'pick', id: c.dataset.pick, picked: c.checked }); load(); });
     document.querySelectorAll('[data-open]').forEach(c => c.onchange = async () => { await api({ action: 'set_open', team: +c.dataset.open, open: c.checked }); load(); });
-    document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => edit(D.orders.find(o => o.id === +b.dataset.edit)));
+    document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => edit(D.orders.find(o => o.id === b.dataset.edit)));
     document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-      const o = D.orders.find(x => x.id === +b.dataset.del);
+      const o = D.orders.find(x => x.id === b.dataset.del);
       if (confirm(`${o.name} 님의 "${label(o)}" 주문을 삭제할까요?`)) { await api({ action: 'delete', id: o.id }); load(); }
     });
     $('add').onclick = () => edit(null);
+    $('logout').onclick = () => adminLogout(fb);
     document.querySelectorAll('[data-roster]').forEach(b => b.onclick = () => editRoster(+b.dataset.roster));
     document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copy).then(() => alert('복사했어요\n' + b.dataset.copy), () => prompt('아래 주소를 복사하세요', b.dataset.copy)));
     const sh = document.querySelector('details.share'); if (sh) { sh.open = shareOpen; sh.ontoggle = () => shareOpen = sh.open; }
@@ -323,7 +321,7 @@
 
   function edit(o) {
     editing = true;
-    const cur = o || { team: 0, name: '', item: D.menu[0].id, temp: 'ICE', shot: 0, memo: '' };
+    const cur = o ? { ...o, team: o.manualTeam } : { team: 0, name: '', item: D.menu[0].id, temp: 'ICE', shot: 0, memo: '' };
     $('mbox').innerHTML = `<h3>${o ? '주문 수정' : '주문 추가'}</h3>
       <div class="r2"><div><label>구분</label><select id="eTeam">${[0, 1, 2].map(t => `<option value="${t}" ${cur.team === t ? 'selected' : ''}>${t ? teamName(t) : '자동 (명단에서 찾기)'}</option>`).join('')}</select></div>
         <div><label>성함</label><input id="eName" maxlength="20" value="${esc(cur.name)}"></div></div>
@@ -354,9 +352,12 @@
     };
   }
 
-  load();
-  setInterval(load, 15000);
-})();
+  watchAdmin(fb, ok => {
+    if (!ok) { store.stop(); D = null; $('modal').classList.remove('show'); showLogin(); return; }
+    editing = false; $('app').innerHTML = '<p class="note">불러오는 중…</p>';
+    store.start(load, message => { $('app').innerHTML = `<p class="note err">${esc(message)}</p>`; });
+  });
+  setInterval(load, 15000);   // 자동 마감 시각이 지난 것을 화면에 반영
 </script>
 </body>
 </html>

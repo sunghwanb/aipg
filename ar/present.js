@@ -1,10 +1,13 @@
-(() => {
-  'use strict';
-  const API = 'present_api.php';
+import { connect, watchAdmin, adminLogin, adminLogout } from './firebase.js';
+import { presentStore } from './present-store.js';
+import { kstText } from './bp-core.js';
+
+  const fb = connect('ar-admin');
+  const store = presentStore(fb);
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  let data = null;
-  let key = localStorage.getItem('present_admin_key') || '';
+  let data = null;                       // 지금 화면에 보여주는 상태(관리자면 관리자용)
+  let publicData = null, adminData = null, stopAdmin = null;
   let toastTimer;
 
   function toast(message) {
@@ -12,25 +15,13 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2200);
   }
 
-  async function api(body = null) {
-    const headers = key ? {'X-Present-Key': key} : {};
-    const options = {cache: 'no-store', headers};
-    if (body) { options.method = 'POST'; headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(body); }
-    const response = await fetch(body ? API : `${API}?action=state`, options);
-    let result;
-    try { result = await response.json(); } catch { throw new Error('서버 응답을 읽지 못했습니다.'); }
-    if (response.status === 401) { logout(false); throw new Error('관리자 로그인이 만료되었습니다.'); }
-    if (!response.ok || !result.ok) throw new Error(result.error || '요청을 처리하지 못했습니다.');
-    return result;
-  }
-
   const openGifts = new Set();
-  let giftHtml = '';   // 내용이 같으면 다시 그리지 않는다(5초 갱신 때 사진이 깜빡이지 않게)
+  let giftHtml = '';   // 내용이 같으면 다시 그리지 않는다(갱신 때 사진이 깜빡이지 않게)
   function renderPublic() {
     const total = data.gifts.reduce((sum, gift) => sum + gift.total, 0);
     const remaining = data.gifts.reduce((sum, gift) => sum + gift.remaining, 0);
     $('totalStock').textContent = `총 ${remaining} / ${total}개 남음`;
-    $('updated').textContent = `${data.server_now.slice(11,16)} 기준 · 5초마다 자동 갱신`;
+    $('updated').textContent = `${kstText(Date.now()).slice(11,16)} 기준 · 실시간 자동 갱신`;
     const recipients = {};
     data.teams.forEach(team => team.members.forEach(m => { if (m.gift_id) (recipients[m.gift_id] ||= []).push(`${esc(m.member_name)}<small>${esc(team.name)}</small>`); }));
     const photos = data.gifts.some(gift => gift.image);
@@ -53,7 +44,7 @@
     }).join('') : '<div class="empty">등록된 팀이 없습니다.</div>';
   }
 
-  const limitDraft = {};   // 저장 전의 제한 입력값 — 5초 자동 갱신이 덮어쓰지 않게 보관
+  const limitDraft = {};   // 저장 전의 제한 입력값 — 자동 갱신이 덮어쓰지 않게 보관
   function renderAdmin() {
     const isAdmin = !!data.admin;
     $('admin').hidden = !isAdmin;
@@ -143,7 +134,7 @@
       const s = data.swaps.find(item => item.id === Number(button.dataset.undo));
       if (!confirm(`이 교환을 취소하고 원래대로 돌릴까요?\n\n${s.name_a}: ${s.gift_b} → ${s.gift_a}\n${s.name_b}: ${s.gift_a} → ${s.gift_b}`)) return;
       button.disabled = true;
-      try { await mutate({action:'undo_swap', id:s.id}, '교환을 취소했습니다.'); } catch { await load(false); renderAdmin(); }
+      try { await mutate({action:'undo_swap', id:s.id}, '교환을 취소했습니다.'); } catch { renderAdmin(); }
     });
   }
   $('swapBtn').onclick = async () => {
@@ -222,38 +213,44 @@
   applyPanels();
 
   async function mutate(body, message) {
-    try { data = await api(body); renderPublic(); renderAdmin(); toast(message); return true; }
+    try { adminData = await store.mutate(body); show(); toast(message); return true; }
     catch (error) { alert(error.message); throw error; }
   }
 
-  async function load(initial = false) {
-    try {
-      const fresh = await api(); data = fresh; renderPublic();
-      if (initial || !document.activeElement?.closest('#admin')) renderAdmin();
-    } catch (error) {
-      if (initial) { $('giftGrid').innerHTML = `<div class="empty">${esc(error.message)}</div>`; $('teamList').innerHTML = ''; }
-    }
+  /** 관리자 입력 중에는 관리 화면을 다시 그리지 않는다(force: 로그인·저장 직후) */
+  function show(force = true) {
+    data = adminData || publicData;
+    if (!data) return;
+    renderPublic();
+    adminStale = !force && !!document.activeElement?.closest('#admin');
+    if (!adminStale) renderAdmin();
+  }
+  let adminStale = false;   // 입력 중이라 미뤄 둔 갱신은 입력이 끝난 뒤에 반영
+  setInterval(() => { if (adminStale && data) show(false); }, 5000);
+  function loadError(message) {
+    if (data) return toast(message);
+    $('giftGrid').innerHTML = `<div class="empty">${esc(message)}</div>`; $('teamList').innerHTML = '';
   }
 
   function resetGiftForm() { $('giftForm').reset(); $('giftId').value = ''; $('giftTotal').value = 1; $('giftCancel').hidden = true; }
   function resetTeamForm() { $('teamForm').reset(); selected = []; autoName = true; $('teamId').value = ''; $('teamCancel').hidden = true; if (data?.admin) renderAdmin(); }
-  function logout(notify = true) { key = ''; localStorage.removeItem('present_admin_key'); $('admin').hidden = true; if (data) { delete data.admin; renderPublic(); } if (notify) toast('관리자 모드를 종료했습니다.'); }
 
   $('adminLink').onclick = () => {
     if (data?.admin) { $('admin').scrollIntoView({behavior:'smooth'}); return; }
-    $('loginModal').classList.add('show'); $('password').focus();
+    $('loginModal').classList.add('show'); $('email').focus();
   };
   $('loginClose').onclick = () => $('loginModal').classList.remove('show');
   $('loginModal').onclick = event => { if (event.target === $('loginModal')) $('loginModal').classList.remove('show'); };
+  let scrollToAdmin = false;
   $('loginForm').onsubmit = async event => {
     event.preventDefault(); $('loginError').textContent = '';
     try {
-      const response = await fetch(API, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',password:$('password').value})});
-      const result = await response.json(); if (!response.ok || !result.ok) throw new Error(result.error || '로그인하지 못했습니다.');
-      key = result.key; localStorage.setItem('present_admin_key', key); $('password').value = ''; $('loginModal').classList.remove('show'); await load(true); $('admin').scrollIntoView({behavior:'smooth'});
-    } catch (error) { $('loginError').textContent = error.message; }
+      scrollToAdmin = true;
+      await adminLogin(fb, $('email').value, $('password').value);
+      $('password').value = ''; $('loginModal').classList.remove('show');
+    } catch (error) { scrollToAdmin = false; $('loginError').textContent = error.message; }
   };
-  $('logout').onclick = () => { logout(); renderAdmin(); load(false); };
+  $('logout').onclick = async () => { await adminLogout(fb); toast('관리자 모드를 종료했습니다.'); };
   $('giftCancel').onclick = resetGiftForm;
   $('teamCancel').onclick = resetTeamForm;
   $('giftForm').onsubmit = async event => {
@@ -265,5 +262,19 @@
     await mutate({action:'save_team',id:Number($('teamId').value || 0),name:$('teamName').value,member_keys:keys}, '팀 구성을 저장했습니다.'); resetTeamForm();
   };
 
-  load(true); setInterval(() => load(false), 5000);
-})();
+  store.watchPublic(view => { publicData = view; if (!adminData) show(false); }, loadError);
+  watchAdmin(fb, ok => {
+    if (!ok) {
+      stopAdmin?.(); stopAdmin = null;
+      if (!adminData) return;
+      adminData = null; data = null; $('admin').hidden = true; $('adminLink').textContent = '관리자 모드';
+      show();
+      return;
+    }
+    if (stopAdmin) return;
+    stopAdmin = store.watchAdmin((view, needsSync) => {
+      const first = !adminData; adminData = view; show(first);
+      if (first && scrollToAdmin) { scrollToAdmin = false; $('admin').scrollIntoView({behavior:'smooth'}); }
+      if (needsSync) store.mutate({action:'sync'}).catch(error => console.error(error));
+    }, message => toast(message));
+  });
