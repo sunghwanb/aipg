@@ -1,0 +1,79 @@
+[
+    {
+        "sort_order": 1,
+        "name": "일비아 고체탈취제 2개+전용가죽홀더",
+        "total": 5,
+        "default_max": 2,
+        "image": "present-img/gift01.jpg"
+    },
+    {
+        "sort_order": 2,
+        "name": "TWG Tea 티테디 베스트 셀렉션 200g",
+        "total": 3,
+        "default_max": 2,
+        "image": "present-img/gift02.jpg"
+    },
+    {
+        "sort_order": 3,
+        "name": "힐카트테일즈 티 선물세트 마스터컬렉션 14종",
+        "total": 8,
+        "default_max": 2,
+        "image": "present-img/gift03.jpg"
+    },
+    {
+        "sort_order": 4,
+        "name": "탬버린즈 퍼퓸드 핸드워시",
+        "total": 10,
+        "default_max": 2,
+        "image": "present-img/gift04.jpg"
+    },
+    {
+        "sort_order": 5,
+        "name": "록시땅 샤워 젤 250ml + 샤워볼",
+        "total": 5,
+        "default_max": 2,
+        "image": "present-img/gift05.jpg"
+    },
+    {
+        "sort_order": 6,
+        "name": "아토베리어365 크림 80ml+수분에센스 50ml",
+        "total": 5,
+        "default_max": 2,
+        "image": "present-img/gift06.jpg"
+    },
+    {
+        "sort_order": 7,
+        "name": "대천김 곱창김 캔김 30g X 6캔 세트",
+        "total": 8,
+        "default_max": 2,
+        "image": "present-img/gift07.jpg"
+    },
+    {
+        "sort_order": 8,
+        "name": "진도향 국산참기름 300ml",
+        "total": 10,
+        "default_max": 2,
+        "image": "present-img/gift08.jpg"
+    },
+    {
+        "sort_order": 9,
+        "name": "배달의 민족 상품권 3만원",
+        "total": 5,
+        "default_max": 2,
+        "image": "present-img/gift09.jpg"
+    },
+    {
+        "sort_order": 10,
+        "name": "준마이 북극곰의 눈물(일본 히로시마 청주 720ml/14%) + 도자기잔 2입",
+        "total": 2,
+        "default_max": 2,
+        "image": "present-img/gift10.jpg"
+    },
+    {
+        "sort_order": 11,
+        "name": "오아 2in1 차량용/휴대용 무선 청소기",
+        "total": 2,
+        "default_max": 2,
+        "image": "present-img/gift11.jpg"
+    }
+]

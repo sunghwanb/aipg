@@ -1,0 +1,73 @@
+/* 모바일 중심 보완: present.css 뒤에서 크기와 배치를 조정한다. */
+.hero h1 {
+  max-width: 680px;
+  margin-inline: auto;
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  line-height: 1.16;
+  letter-spacing: -.045em;
+}
+
+@media (max-width: 620px) {
+  .page {
+    padding: calc(20px + env(safe-area-inset-top)) 14px calc(54px + env(safe-area-inset-bottom));
+  }
+  .hero { padding: 12px 4px 25px; }
+  .hero h1 {
+    max-width: 330px;
+    font-size: clamp(1.85rem, 8.5vw, 2.35rem);
+    line-height: 1.22;
+  }
+  .hero > p:not(.eyebrow) {
+    max-width: 320px;
+    margin-top: 12px;
+    font-size: .95rem;
+  }
+  .live { margin-top: 12px; font-size: .8rem; }
+  section { margin-top: 29px; }
+  .section-head { margin-bottom: 11px; }
+  .section-head h2, .admin-head h2 { font-size: 1.35rem; }
+  .section-head > strong { font-size: .92rem; }
+  .gift-grid { gap: 8px; }
+  .gift {
+    min-height: 116px;
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .gift h3 { margin-bottom: 14px; font-size: .96rem; }
+  .gift .count b { font-size: 2rem; }
+  .gift .count span { font-size: .82rem; }
+  .team-list { gap: 9px; }
+  .team-card { padding: 14px; border-radius: 14px; }
+  .team-title { margin-bottom: 10px; }
+  .team-title h3 { font-size: 1.05rem; }
+  .member { min-height: 46px; padding: 9px 10px; }
+  .member b { font-size: .91rem; }
+  .member span { font-size: .82rem; }
+  .admin-panel { margin-block: 11px; border-radius: 15px; }
+  .admin-panel h3 { font-size: 1.08rem; }
+  .inline-form { grid-template-columns: minmax(0, 1fr) 82px; }
+  .inline-form button { min-height: 46px; }
+  .admin-row { flex-wrap: wrap; }
+  .admin-row > div { flex-basis: 100%; }
+  .admin-row .mini { flex: 1; }
+  .roster-group { padding: 10px; }
+  .check { min-height: 44px; }
+  .check span { font-size: .94rem; }
+  .form-actions { flex-direction: column; }
+  .form-actions button { width: 100%; }
+  .limit-card, .assign-card { padding: 12px; }
+  .limit-grid { grid-template-columns: 1fr; }
+  .limit-grid label { grid-template-columns: minmax(0, 1fr) 74px; min-height: 48px; }
+  .assign-row { grid-template-columns: 104px minmax(0, 1fr); gap: 8px; }
+  .assign-row select { font-size: .9rem; }
+  footer { padding-top: 34px; }
+}
+
+@media (max-width: 370px) {
+  .hero h1 { max-width: 290px; font-size: 1.75rem; }
+  .gift-grid { grid-template-columns: 1fr 1fr; }
+  .gift { min-height: 110px; padding: 12px; }
+  .gift .count b { font-size: 1.75rem; }
+  .assign-row { grid-template-columns: 1fr; }
+  .assign-row b small { display: inline; margin-left: 5px; }
+}

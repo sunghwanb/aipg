@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex">
+<title>상일여고 음료 주문</title>
+<meta name="description" content="성함을 적고 원하는 음료를 골라 주세요. 1인 1잔">
+<!-- 카카오톡 등에 링크를 올렸을 때 보이는 미리보기. 그림을 바꾸면 ?v= 숫자를 올린다 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="상일여고 음료 주문">
+<meta property="og:description" content="성함을 적고 원하는 음료를 골라 주세요. 1인 1잔">
+<meta property="og:image" content="https://ar.shcom.cloud/blackpaper-og.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<script>
+  // 카카오톡 안에서 열리면 휴대폰의 기본 브라우저로 넘긴다(안 넘어가면 위쪽 버튼 사용).
+  // 카카오톡 안에서 이미 주문한 기록이 있으면 그 화면에서 수정·취소해야 하므로 자동으로 넘기지 않는다.
+  if (/KAKAOTALK/i.test(navigator.userAgent)) {
+    var ordered = false;
+    try { ordered = JSON.parse(localStorage.getItem('bp_my') || '[]').length > 0; } catch (e) {}
+    if (!ordered) {
+      document.documentElement.classList.add('in-kakao');
+      addEventListener('load', () => setTimeout(() => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }, 700));
+    }
+  }
+</script>
+<link rel="stylesheet" href="blackpaper.css?v=8">
+<style>.open-outside{display:none;margin-bottom:14px;padding:13px;border-radius:12px;background:var(--yellow);color:#141414;font-weight:800;text-align:center;text-decoration:none}.in-kakao .open-outside{display:block}</style>
+</head>
+<body>
+<main class="board">
+  <a class="open-outside" href="kakaotalk://web/openExternal?url=https%3A%2F%2Far.shcom.cloud%2Fblackpaper.html">브라우저에서 열기</a>
+  <div class="logo">BLACK PAPER</div>
+  <div class="sub"><span class="badge" id="teamName">상일여고 음료 주문</span><small>성함을 적고, 원하는 음료의 COLD / HOT 가격을 눌러 고른 뒤<br>아래 [주문 제출]을 눌러 주세요 · <b style="color:var(--ink)">1인 1잔</b></small></div>
+  <div id="deadline"></div>
+  <div id="mine"></div>
+  <div id="form">
+    <div id="editBanner"></div>
+    <div class="namebox"><label for="name">성함</label><input id="name" maxlength="20" autocomplete="off" placeholder="예) 홍길동"><div id="nameSug" class="sug"></div></div>
+    <nav class="cats" id="cats"></nav>
+    <div id="menu"><p class="note">메뉴 불러오는 중…</p></div>
+  </div>
+</main>
+<div class="bar" id="bar"><div class="in">
+  <div class="sel"><b id="selName">음료를 골라 주세요</b><span class="price" id="selPrice"></span></div>
+  <button class="btn ghost" id="editCancel" style="display:none">수정 취소</button>
+  <button class="btn" id="submit" disabled>주문 제출</button>
+</div></div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<script src="blackpaper.js?v=8"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f3f1e8">
+  <meta name="robots" content="noindex">
+  <title>상일여고 친목회 선물현황</title>
+  <meta name="description" content="팀별 선택 결과와 남은 선물 수량을 실시간으로 확인하세요.">
+  <!-- 카카오톡 등에 링크를 올렸을 때 보이는 미리보기. 그림을 바꾸면 ?v= 숫자를 올린다 -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="상일여고 친목회 선물현황">
+  <meta property="og:description" content="팀별 선택 결과와 남은 선물 수량을 실시간으로 확인하세요.">
+  <meta property="og:image" content="https://ar.shcom.cloud/present-img/og.jpg?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <script>
+    // 카카오톡 안에서 열리면 휴대폰의 기본 브라우저로 넘긴다(안 넘어가면 위쪽 버튼 사용)
+    if (/KAKAOTALK/i.test(navigator.userAgent)) {
+      document.documentElement.classList.add('in-kakao');
+      addEventListener('load', () => setTimeout(() => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }, 700));
+    }
+  </script>
+  <link rel="stylesheet" href="present.css?v=6">
+  <link rel="stylesheet" href="present-mobile.css?v=1">
+  <style>.open-outside{display:none;margin-bottom:8px;padding:13px;border-radius:12px;background:var(--yellow);color:#fff;font-weight:800;text-align:center;text-decoration:none}.in-kakao .open-outside{display:block}.hero{padding-bottom:0}.hero+section{margin-top:20px}.gift-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.gift{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 3;row-gap:0;align-content:start}.gift-body{min-width:0}.gift .photo{display:block;width:calc(100% + 36px);height:auto;aspect-ratio:1/1;object-fit:cover;margin:-18px -18px 14px;max-width:none;background:var(--card2)}.gift .photo.blank{display:grid;place-items:center;color:var(--dim);font-size:.8rem}.gift h3{overflow-wrap:anywhere;line-height:1.4;align-self:start}.gift.soldout .photo{filter:grayscale(1)}.gift .count.pending{height:2.5rem;align-items:center;color:var(--dim);font-weight:700}@media(max-width:620px){.gift .count.pending{height:2rem;font-size:.9rem}}.limit-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}.limit-grid label{grid-template-columns:minmax(0,1fr) 78px;align-items:center;gap:10px;min-height:62px;padding:7px 0;border-top:1px solid var(--line)}.limit-grid label span{min-width:0;overflow-wrap:anywhere;line-height:1.4}.limit-grid label small{display:block;font-weight:600}.limit-grid input{padding-inline:6px}@media(max-width:620px){.limit-grid{grid-template-columns:minmax(0,1fr)}.admin-row .thumb+div{flex-basis:calc(100% - 56px)}}.admin-row .thumb{flex:none;width:48px;height:48px;border-radius:8px;object-fit:cover}@media(max-width:700px){.gift-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.gift .photo{width:calc(100% + 28px);margin:-14px -14px 11px}.gift h3{font-size:.9rem;margin-bottom:10px}}@media(max-width:370px){.gift .photo{width:calc(100% + 24px);margin:-12px -12px 10px}}.panel-all{display:flex;justify-content:flex-end;gap:6px}.panel-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:32px;padding:0;border:0;background:none;color:inherit;font-weight:inherit;text-align:left}.panel-toggle::after{content:'접기 ▲';flex:none;color:var(--dim);font-size:.78rem;font-weight:700}.admin-panel.closed .panel-toggle::after{content:'펼치기 ▼'}.admin-panel.closed h3{margin:0}.admin-panel.closed>:not(h3){display:none}.swap-log h4{margin:18px 0 8px}.swap-item{display:flex;align-items:center;gap:8px;margin-top:7px;padding:10px 12px;border-radius:11px;background:var(--card2)}.swap-item>div{flex:1;min-width:0}.swap-item b,.swap-item span,.swap-item small{display:block}.swap-item span{font-size:.85rem}.swap-item small{margin-top:3px;color:var(--dim);font-size:.75rem}.swap-item .mini{flex:none}.swap-item.undone{opacity:.55}.team-names{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}.team-names button{min-height:46px;padding:4px 2px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-weight:800}.team-names button small{display:block;font-size:.66rem;font-weight:600}.team-names button:disabled{opacity:.4;cursor:default;background:var(--card2)}.team-names button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#fff}.sort-bar{display:flex;gap:6px;margin-bottom:9px}.sort-bar button{flex:1;min-height:38px;padding:6px 4px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:.82rem;font-weight:700}.sort-bar button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#fff}.limit-card.default-card{border:2px solid var(--yellow)}.member b small{display:inline-block;margin-left:4px;padding:2px 5px;border:1px solid var(--line);border-radius:5px;color:var(--dim);font-size:.65rem;vertical-align:2px}</style>
+</head>
+<body>
+  <main class="page">
+    <a class="open-outside" href="kakaotalk://web/openExternal?url=https%3A%2F%2Far.shcom.cloud%2Fpresent.html">브라우저에서 열기</a>
+    <header class="hero">
+      <h1>상일여고 친목회 선물현황</h1>
+      <p>팀별 선택 결과와 남은 선물 수량을 실시간으로 확인하세요.</p>
+      <div class="live"><i></i><span id="updated">불러오는 중…</span></div>
+    </header>
+
+    <section aria-labelledby="stockTitle">
+      <div class="section-head"><div><h2 id="stockTitle">선물 현황</h2></div><strong id="totalStock">-</strong></div>
+      <div class="gift-grid" id="giftGrid"><div class="empty">선물 현황을 불러오는 중입니다.</div></div>
+    </section>
+
+    <section aria-labelledby="teamTitle">
+      <div class="section-head"><div><h2 id="teamTitle">팀별 선택 현황</h2></div></div>
+      <div class="team-list" id="teamList"><div class="empty">팀 현황을 불러오는 중입니다.</div></div>
+    </section>
+
+    <section class="admin" id="admin" hidden aria-labelledby="adminTitle">
+      <div class="admin-head"><div><p>ADMIN</p><h2 id="adminTitle">관리자 설정</h2></div><button class="ghost" id="logout" type="button">관리 종료</button></div>
+      <p class="admin-note">선물과 팀을 만든 뒤 팀별 제한을 설정하고, 마지막으로 개인별 선물을 배정하세요. 항목 제목을 누르면 접거나 펼칩니다.</p>
+      <div class="panel-all"><button class="mini" id="openAll" type="button">모두 펼치기</button><button class="mini" id="closeAll" type="button">모두 접기</button></div>
+
+      <div class="admin-panel">
+        <h3><button type="button" class="panel-toggle" data-panel="gift" aria-expanded="true">선물 등록</button></h3>
+        <form class="inline-form" id="giftForm">
+          <input type="hidden" id="giftId">
+          <label><span>선물 이름</span><input id="giftName" maxlength="60" required placeholder="예: 텀블러"></label>
+          <label class="qty"><span>총수량</span><input id="giftTotal" type="number" min="0" max="999" value="1" required></label>
+          <button class="primary" type="submit">저장</button>
+          <button class="ghost" id="giftCancel" type="button" hidden>취소</button>
+        </form>
+        <div id="giftAdminList" class="admin-list"></div>
+      </div>
+
+      <div class="admin-panel">
+        <h3><button type="button" class="panel-toggle" data-panel="team" aria-expanded="true">팀 구성</button></h3>
+        <p class="hint">이름을 검색해 누르면(또는 Enter) 입력한 순서대로 팀에 추가됩니다. 선발대·후발대를 섞을 수 있고 ↑↓로 순서를 바꿀 수 있습니다.</p>
+        <form id="teamForm">
+          <input type="hidden" id="teamId">
+          <div class="team-names" id="teamNames" role="group" aria-label="팀 이름 선택"></div>
+          <div class="team-form-head"><label><span>팀 이름 (위에서 선택하거나 직접 입력)</span><input id="teamName" maxlength="30" required placeholder="예: 1팀"></label><b id="selectedCount">0명 선택</b></div>
+          <label class="member-search"><span>이름 검색</span><input id="memberSearch" type="search" autocomplete="off" placeholder="이름 입력 후 Enter로 바로 추가"></label>
+          <div id="rosterPicker" class="roster-picker"></div>
+          <div class="form-actions"><button class="primary" type="submit">선택 인원으로 팀 저장</button><button class="ghost" id="teamCancel" type="button" hidden>취소</button></div>
+        </form>
+        <div id="teamAdminList" class="admin-list"></div>
+      </div>
+
+      <div class="admin-panel">
+        <h3><button type="button" class="panel-toggle" data-panel="limit" aria-expanded="true">팀별 선물 제한</button></h3>
+        <p class="hint">각 팀이 같은 선물을 가져갈 수 있는 최대 개수입니다. <b>기본 제한</b>을 저장해 두면 새로 만드는 팀과 따로 바꾸지 않은 팀에 자동 적용됩니다. 특정 팀만 다르게 하려면 그 팀에서 바꿔 저장하세요(기본값과 같게 저장하면 다시 기본값을 따릅니다). 0개면 선택할 수 없습니다.</p>
+        <div id="limitAdmin"></div>
+      </div>
+
+      <div class="admin-panel">
+        <h3><button type="button" class="panel-toggle" data-panel="swap" aria-expanded="true">선물 교환</button></h3>
+        <p class="hint">선물이 배정된 두 사람을 고르면 서로의 선물이 맞바뀝니다. 선물 수량은 그대로이고, 팀별 제한은 적용하지 않습니다. 잘못 교환했으면 아래 기록에서 <b>교환 취소</b>를 누르세요.</p>
+        <div class="swap-form"><select id="swapA"></select><b>⇄</b><select id="swapB"></select><button class="primary" id="swapBtn" type="button">교환</button></div>
+        <div id="swapLog" class="swap-log"></div>
+      </div>
+
+      <div class="admin-panel">
+        <h3><button type="button" class="panel-toggle" data-panel="assign" aria-expanded="true">개인별 선물 배정</button></h3>
+        <p class="hint">배정 즉시 남은 수량과 팀별 사용량이 갱신됩니다.</p>
+        <div id="assignmentAdmin"></div>
+      </div>
+    </section>
+
+    <footer><button id="adminLink" type="button">관리자 모드</button></footer>
+  </main>
+
+  <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <form class="modal-card" id="loginForm">
+      <button class="modal-close" id="loginClose" type="button" aria-label="닫기">×</button>
+      <p class="eyebrow">ADMIN ACCESS</p><h2 id="loginTitle">관리자 모드</h2>
+      <label><span>비밀번호</span><input id="password" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+      <p class="error" id="loginError"></p>
+      <button class="primary wide" type="submit">확인</button>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="present.js?v=18"></script>
+</body>
+</html>

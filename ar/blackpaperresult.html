@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex">
+<title>BLACK PAPER · 주문 결과 (관리자)</title>
+<link rel="stylesheet" href="blackpaper.css?v=8">
+<style>
+  /* 2026-10-28 v2: 모바일 우선, Pretendard */
+  .board { max-width: 760px; padding-bottom: 40px; }
+  .tabs { position: sticky; top: 0; z-index: 4; display: flex; gap: 6px; margin: 0 -16px 12px; padding: 10px 16px; background: rgba(30,30,29,.95); backdrop-filter: blur(6px); }
+  .tabs button { flex: 1; font-size: 15px; font-weight: 800; padding: 11px 4px; border-radius: 12px; border: 1.5px solid var(--line); background: #151514; color: var(--ink); cursor: pointer; min-height: 46px; }
+  .tabs button small { font-weight: 600; opacity: .75; }
+  .tabs button .t1 { display: block; font-size: 11.5px; font-weight: 700; opacity: .8; margin-bottom: 1px; }
+  .tabs button.on { background: var(--yellow); color: #141414; border-color: var(--yellow); }
+  .tot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .tot div { background: #151514; border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; min-width: 0; }
+  .tot small { color: var(--dim); display: block; font-size: 12px; font-weight: 600; }
+  .tot b { font-size: 21px; font-weight: 800; color: var(--yellow); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0; }
+  .ctl .btn { font-size: 14px; padding: 10px 14px; min-height: 44px; flex: 1 1 auto; }
+  .sw { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; background: #151514; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; min-height: 44px; flex: 1 1 auto; cursor: pointer; }
+  .sw input { width: 20px; height: 20px; accent-color: var(--yellow); margin: 0; }
+  .oc { background: #151514; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 0 0 8px; }
+  .oc .ocl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .oc .sw { border: 0; padding: 0; min-height: 36px; background: none; flex: 0 1 auto; }
+  .oc .st { font-size: 13px; font-weight: 700; }
+  .oc .st.on { color: var(--ok); } .oc .st.off { color: var(--danger); }
+  .oc .ocr { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .oc .ocr span { font-size: 13px; font-weight: 700; color: var(--dim); }
+  .oc .ocr .mini:first-of-type { margin-left: auto; }
+  .oc .ocr input { flex: 1 1 calc(100% - 80px); min-width: 0; font-size: 16px; font-weight: 600; color: var(--ink); background: #0f0f0f; border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 40px; color-scheme: dark; }
+  .grp { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .grp .hd { display: flex; align-items: center; gap: 8px; }
+  .grp .hd b { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; }
+  .grp .hd .s { color: var(--dim); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .grp .hd .q { font-size: 15px; font-weight: 800; color: #141414; background: var(--yellow); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .who { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .who label { display: inline-flex; align-items: center; gap: 6px; background: #151514; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px 6px 8px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 38px; }
+  .who label.done { border-color: var(--ok); color: var(--ok); text-decoration: line-through; }
+  .who input { width: 20px; height: 20px; margin: 0; accent-color: var(--ok); }
+  .who .tm { font-size: 11px; font-weight: 800; color: #141414; background: var(--yellow); border-radius: 4px; padding: 1px 4px; }
+  .olist { margin-top: 4px; }
+  .ord { display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 8px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .ord .no { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .ord .who2 { font-weight: 800; font-size: 15.5px; min-width: 0; }
+  .ord .who2 .tm { font-size: 11px; font-weight: 800; color: #141414; background: var(--yellow); border-radius: 4px; padding: 1px 5px; margin-right: 5px; vertical-align: 1px; }
+  .ord .pr { font-weight: 800; color: var(--yellow); font-variant-numeric: tabular-nums; text-align: right; }
+  .ord .dr { grid-column: 2; font-size: 14px; color: var(--ink); }
+  .ord .meta { grid-column: 2; font-size: 12px; color: var(--dim); }
+  .ord .acts2 { grid-column: 3; grid-row: 2 / span 2; display: flex; gap: 6px; align-self: end; }
+  .mini { font-size: 13px; font-weight: 700; padding: 0 12px; min-height: 36px; border-radius: 10px; border: 1px solid var(--line); background: #151514; color: var(--ink); cursor: pointer; }
+  .mini.del { color: var(--danger); }
+  .sum { display: flex; justify-content: space-between; padding: 14px 2px 0; font-weight: 800; font-size: 16px; }
+  .sum b { color: var(--yellow); font-size: 18px; }
+  .memo { color: var(--dim); font-size: 12px; }
+  /* 2026-11-30: 선발대/후발대/미분류 구분 표시 */
+  .who .tm.t2, .ord .who2 .tm.t2 { background: #8fc3f0; }
+  .who .tm.t0, .ord .who2 .tm.t0 { background: var(--danger); }
+  .split { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .split span { flex: 1 1 auto; text-align: center; font-size: 13.5px; font-weight: 700; background: #151514; border: 1px solid var(--line); border-left: 5px solid var(--yellow); border-radius: 10px; padding: 8px 10px; }
+  .split span.t2 { border-left-color: #8fc3f0; } .split span.t0 { border-left-color: var(--danger); }
+  .warnbox { display: block; width: 100%; margin: 0 0 10px; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--danger); background: transparent; color: var(--danger); font-size: 14px; font-weight: 700; cursor: pointer; }
+  .teamhd { display: flex; justify-content: space-between; margin: 18px 0 0; padding: 0 2px 6px; border-bottom: 2px solid var(--line); font-size: 15px; font-weight: 800; }
+  .ed label { display: block; text-align: left; font-size: 13px; font-weight: 700; color: var(--dim); margin: 12px 0 5px; }
+  .ed input, .ed select, .ed textarea { width: 100%; font-size: 16px; font-weight: 600; color: var(--ink); background: #151514; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; min-height: 48px; }
+  .ed textarea { min-height: 220px; font-weight: 500; line-height: 1.6; }
+  .ed .r2 { display: flex; gap: 8px; } .ed .r2 > div { flex: 1; min-width: 0; }
+  .rs { margin: 4px 0; }
+  .rs .ln { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 12px 0 8px; font-size: 13.5px; }
+  .rs .ln b { font-size: 16px; font-weight: 800; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 14px; font-weight: 600; border-radius: 999px; padding: 5px 12px; border: 1px solid var(--line); background: #151514; }
+  .chip.no { border-color: var(--danger); color: var(--danger); }
+  .chip.yes { border-color: var(--ok); color: var(--ok); }
+  .chip.out { border-color: var(--yellow); color: var(--yellow); }
+  .chip i { font-style: normal; font-size: 11px; opacity: .8; }
+  .share { background: #151514; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 10px 0 0; }
+  .share summary { font-weight: 800; font-size: 15px; cursor: pointer; padding: 4px 0; }
+  .shr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .shr b { font-size: 14.5px; } .shr span { flex: 1 1 100%; font-size: 12.5px; color: var(--yellow); word-break: break-all; order: 3; }
+  .shr .mini { display: inline-flex; align-items: center; text-decoration: none; }
+  .login { text-align: center; padding: 50px 10px; }
+  .login a { color: var(--yellow); }
+  @media (max-width: 380px) { .tot b { font-size: 18px; } .tabs button { font-size: 14px; } }
+</style>
+</head>
+<body>
+<main class="board">
+  <div class="logo">BLACK PAPER</div>
+  <div class="sub"><span class="badge">주문 결과 · 관리자</span><small>15초마다 자동 새로고침 · <a href="blackpaper.html" target="_blank" style="color:var(--yellow)">주문 페이지</a> (선발대·후발대는 이름으로 자동 구분)</small></div>
+  <div id="app"><p class="note">불러오는 중…</p></div>
+</main>
+<div class="modal" id="modal"><div class="box ed" id="mbox"></div></div>
+<script>
+(() => {
+  const API = 'blackpaper_api.php';
+  const $ = id => document.getElementById(id);
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let D = null, tab = localStorage.getItem('bp_tab') || 'all', editing = false, shareOpen = false;
+
+  const menuOf = id => D.menu.find(m => m.id === id);
+  const label = o => `${o.temp === 'ICE' ? '아이스' : '따뜻한'} ${menuOf(o.item)?.name || o.item}${o.shot ? ' + 샷' : ''}`;
+  const teamName = t => D.teams[t] || D.no_team;
+  const TEAMS = [1, 2, 0];                       // 표시 순서 (0 = 미분류)
+  const short = t => (t === 1 ? '선발' : t === 2 ? '후발' : '미분류');
+  const badge = (t, txt) => `<span class="tm t${t}">${txt || short(t)}</span>`;
+  const sumOf = a => a.reduce((x, o) => x + o.price, 0);
+
+  /* 관리자 비밀번호는 한 번만 묻고, 서버가 준 키를 이 기기에 저장해 둔다 */
+  const KEY = 'bp_admin_key';
+  const ORDER_URL = new URL('blackpaper.html', location.href).href;
+  async function api(body) {
+    const h = { 'X-BP-Key': localStorage.getItem(KEY) || '' };
+    if (body) h['Content-Type'] = 'application/json';
+    const r = await fetch(body ? API : `${API}?action=list`, body
+      ? { method: 'POST', headers: h, body: JSON.stringify(body) }
+      : { cache: 'no-store', headers: h });
+    const d = await r.json();
+    if (r.status === 401) { localStorage.removeItem(KEY); showLogin(); throw 0; }
+    if (!d.ok) { alert(d.error || '실패'); throw 0; }
+    return d;
+  }
+  function showLogin() {
+    editing = true;   // 비밀번호 입력 중엔 자동 새로고침이 화면을 덮지 않게
+    $('app').innerHTML = `<div class="login"><p class="closed" style="padding:0 0 14px">관리자 비밀번호</p>
+      <form id="pwf" style="max-width:260px;margin:0 auto" class="ed"><input id="pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="비밀번호" style="text-align:center;font-size:22px">
+      <button class="btn" style="width:100%;margin-top:10px">확인</button><p class="err" id="pwErr"></p></form></div>`;
+    $('pw').focus();
+    $('pwf').onsubmit = async e => {
+      e.preventDefault();
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'admin_login', pw: $('pw').value }) });
+      const d = await r.json();
+      if (!d.ok) { $('pwErr').textContent = d.error || '실패'; $('pw').value = ''; $('pw').focus(); return; }
+      localStorage.setItem(KEY, d.key); editing = false; load();
+    };
+  }
+
+  async function load() {
+    if (editing) return;
+    try { D = await api(); draw(); } catch (e) {}
+  }
+
+  function draw() {
+    const noTeam = D.orders.filter(o => o.team === 0).length;
+    if (tab === '0' && !noTeam) tab = 'all';
+    // 통합 탭은 선발 → 후발 → 미분류 순으로 묶어서 보여준다
+    const list = D.orders.filter(o => tab === 'all' || o.team === +tab).sort((a, b) => TEAMS.indexOf(a.team) - TEAMS.indexOf(b.team) || a.id - b.id);
+    const parts = TEAMS.map(t => ({ t, list: list.filter(o => o.team === t) })).filter(p => p.list.length);
+    const total = list.reduce((a, o) => a + o.price, 0), picked = list.filter(o => o.picked).length;
+    // 같은 음료(메뉴+온도+샷)끼리 묶어서 "몇 잔, 누가" — 카운터에 주문할 때·음료 나눠줄 때 그대로 보면 되게
+    const groups = {};
+    list.forEach(o => { const k = `${o.item}|${o.temp}|${o.shot}`; (groups[k] ||= { o, list: [] }).list.push(o); });
+    const order = D.menu.map(m => m.id);
+    const gs = Object.values(groups).sort((a, b) => order.indexOf(a.o.item) - order.indexOf(b.o.item) || a.o.temp.localeCompare(b.o.temp) || a.o.shot - b.o.shot);
+    // 팀별: 주문 받기 스위치 + 자동 마감 시각(2026-10-28) + 지금 실제 상태
+    const fmtC = c => { const [d, t] = c.split(' '); const [, mo, da] = d.split('-'); return `${+mo}/${+da} ${t}`; };
+    const openCtl = (tab === 'all' || tab === '0' ? [1, 2] : [+tab]).map(t => {
+      const st = D.open_now[t] ? '<span class="st on">● 지금 주문 받는 중</span>'
+        : D.open[t] ? '<span class="st off">● 마감됨 (마감 시각 지남)</span>' : '<span class="st off">● 마감됨</span>';
+      const c = D.close_at[t] || '';
+      return `<div class="oc"><div class="ocl"><label class="sw"><input type="checkbox" data-open="${t}" ${D.open[t] ? 'checked' : ''}> ${teamName(t)} 주문 받기</label>${st}</div>
+        <div class="ocr"><span>자동 마감</span><input type="datetime-local" data-close="${t}" value="${c ? c.replace(' ', 'T') : ''}">
+          <button class="mini" data-close-save="${t}">저장</button>${c ? `<button class="mini" data-close-clear="${t}">해제</button>` : ''}</div>
+        <p class="note" style="margin:4px 0 0">${c ? `${fmtC(c)}에 자동으로 마감돼요.${D.open[t] && !D.open_now[t] ? ' 다시 열려면 마감 시각을 늦추거나 해제하세요.' : ''}` : '마감 시각을 정하면 그 시각에 자동으로 닫혀요.'}</p></div>`;
+    }).join('');
+
+    $('app').innerHTML = `
+      <div class="tabs">${[['1', D.teams[1]], ['2', D.teams[2]], ...(noTeam ? [['0', D.no_team]] : []), ['all', '통합']].map(([k, n]) => {
+        const c = D.orders.filter(o => k === 'all' || o.team === +k).length;
+        // 폰 화면 3칸에 들어가게 "상일여고 / 선발대 (3)" 두 줄로
+        const [a, b] = n.includes(' ') ? [n.slice(0, n.lastIndexOf(' ')), n.slice(n.lastIndexOf(' ') + 1)] : ['', n];
+        return `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${a ? `<small class="t1">${esc(a)}</small>` : ''}${esc(b)} <small>(${c})</small></button>`; }).join('')}</div>
+      <div class="tot">
+        <div><small>총 잔 수</small><b>${list.length}잔</b></div>
+        <div><small>전체 금액</small><b>${won(total)}</b></div>
+        <div><small>음료 받아감</small><b>${picked} / ${list.length}</b></div>
+      </div>
+      ${tab === 'all' && parts.length ? `<div class="split">${parts.map(p => `<span class="t${p.t}">${short(p.t)} ${p.list.length}잔 · ${won(sumOf(p.list))}</span>`).join('')}</div>` : ''}
+      ${noTeam && tab !== '0' ? `<button class="warnbox" data-tab="0">⚠ 선발/후발이 정해지지 않은 주문 ${noTeam}건 — 눌러서 확인</button>` : ''}
+      ${tab === '0' ? '<p class="note">명단에 없는 이름이거나 동명이인이에요. [수정]에서 이름을 명단과 같게 고치고 구분을 "자동"으로 두거나, 선발대·후발대를 직접 고르세요.</p>' : ''}
+      ${openCtl}
+      <p class="note" style="margin:0 0 8px">마감은 명단의 이름에 따라 팀별로 적용돼요. 미분류는 한 팀이라도 열려 있으면 접수돼요.</p>
+      <div class="ctl">
+        <button class="btn ghost" id="copy">주문서 복사</button>
+        <button class="btn" id="add">+ 주문 추가</button></div>
+
+      <details class="share"><summary>📣 단톡방 공유용 링크·QR</summary>
+        <div class="shr"><b>주문 페이지 (하나로 통합)</b><span>${esc(ORDER_URL)}</span>
+          <button class="mini" data-copy="${esc(ORDER_URL)}">링크 복사</button>
+          <a class="mini" href="blackpaper-qr-all.png?v=2" target="_blank" download="blackpaper-qr.png">QR 이미지</a></div>
+        <p class="note">이미지를 열고 길게 눌러 저장한 뒤 단톡방에 올리면 돼요.</p></details>
+
+      <div class="sec"><h2>CHECK · 명단 대조</h2></div>
+      <div class="rs">${rosterHtml()}</div>
+
+      <div class="sec"><h2>ORDER SHEET · 음료별</h2></div><p class="note" style="margin:0">이름을 체크하면 "받아감"으로 표시돼요</p><div></div>
+      ${gs.length ? gs.map(g => `<div class="grp"><div class="hd"><b>${esc(label(g.o))}</b>
+          <span class="s">${won(g.o.price)} × ${g.list.length}</span><span class="q">${g.list.length}잔</span></div>
+          ${tab === 'all' ? `<div class="s memo">${TEAMS.map(t => [t, g.list.filter(o => o.team === t).length]).filter(x => x[1]).map(([t, n]) => `${short(t)} ${n}잔`).join(' · ')}</div>` : ''}
+          <div class="who">${[...g.list].sort((a, b) => TEAMS.indexOf(a.team) - TEAMS.indexOf(b.team) || a.id - b.id).map(o => `<label class="${o.picked ? 'done' : ''}"><input type="checkbox" data-pick="${o.id}" ${o.picked ? 'checked' : ''}>
+            ${tab === 'all' ? badge(o.team, o.team === 1 ? '선' : o.team === 2 ? '후' : '?') : ''}${esc(o.name)}</label>`).join('')}</div></div>`).join('')
+        : '<p class="note">아직 주문이 없어요.</p>'}
+
+      <div class="sec"><h2>LIST · 개인별 주문</h2></div>
+      <div class="olist">${list.map((o, i) => `${tab === 'all' && (!i || list[i - 1].team !== o.team) ? (p => `<div class="teamhd"><span>${esc(teamName(o.team))}</span><span>${p.list.length}잔 · ${won(sumOf(p.list))}</span></div>`)(parts.find(p => p.t === o.team)) : ''}<div class="ord"><span class="no">${tab === 'all' ? list.slice(0, i + 1).filter(x => x.team === o.team).length : i + 1}</span>
+        <span class="who2">${tab === 'all' ? badge(o.team) : ''}${esc(o.name)}</span><span class="pr">${won(o.price)}</span>
+        <span class="dr">${esc(label(o))}${o.memo ? ` <span class="memo">· ${esc(o.memo)}</span>` : ''}</span>
+        <span class="acts2"><button class="mini" data-edit="${o.id}">수정</button><button class="mini del" data-del="${o.id}">삭제</button></span>
+        <span class="meta">${o.created_at.slice(5, 16)}${o.updated_at !== o.created_at ? ' · 수정 ' + o.updated_at.slice(11, 16) : ''}</span></div>`).join('')}</div>
+      ${list.length ? `<div class="sum"><span>합계 ${list.length}잔</span><b>${won(total)}</b></div>` : ''}`;
+
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; localStorage.setItem('bp_tab', tab); draw(); });
+    document.querySelectorAll('[data-pick]').forEach(c => c.onchange = async () => { await api({ action: 'pick', id: +c.dataset.pick, picked: c.checked }); load(); });
+    document.querySelectorAll('[data-open]').forEach(c => c.onchange = async () => { await api({ action: 'set_open', team: +c.dataset.open, open: c.checked }); load(); });
+    document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => edit(D.orders.find(o => o.id === +b.dataset.edit)));
+    document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      const o = D.orders.find(x => x.id === +b.dataset.del);
+      if (confirm(`${o.name} 님의 "${label(o)}" 주문을 삭제할까요?`)) { await api({ action: 'delete', id: o.id }); load(); }
+    });
+    $('add').onclick = () => edit(null);
+    document.querySelectorAll('[data-roster]').forEach(b => b.onclick = () => editRoster(+b.dataset.roster));
+    document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copy).then(() => alert('복사했어요\n' + b.dataset.copy), () => prompt('아래 주소를 복사하세요', b.dataset.copy)));
+    const sh = document.querySelector('details.share'); if (sh) { sh.open = shareOpen; sh.ontoggle = () => shareOpen = sh.open; }
+    // 마감 시각 입력 중엔 15초 자동 새로고침이 입력값을 덮지 않게
+    document.querySelectorAll('[data-close]').forEach(i => { i.onfocus = () => editing = true; i.onblur = () => setTimeout(() => editing = false, 300); });
+    document.querySelectorAll('[data-close-save]').forEach(b => b.onclick = async () => {
+      const t = +b.dataset.closeSave, v = document.querySelector(`[data-close="${t}"]`).value;
+      if (!v) return alert('마감 날짜와 시각을 골라 주세요');
+      editing = false;
+      try { await api({ action: 'set_close_at', team: t, close_at: v }); load(); } catch (e) {}
+    });
+    document.querySelectorAll('[data-close-clear]').forEach(b => b.onclick = async () => {
+      if (!confirm('자동 마감을 해제할까요?')) return;
+      editing = false;
+      try { await api({ action: 'set_close_at', team: +b.dataset.closeClear, close_at: '' }); load(); } catch (e) {}
+    });
+    $('copy').onclick = () => {
+      // 통합 탭 복사: 팀별 주문 + 전체 합계
+      const lines = a => gs.map(g => [g, g.list.filter(o => a.includes(o)).length]).filter(x => x[1]).map(([g, n]) => `${label(g.o)} ${n}잔`).join('\n');
+      const body = tab === 'all' && parts.length > 1
+        ? parts.map(p => `■ ${teamName(p.t)} (${p.list.length}잔 / ${won(sumOf(p.list))})\n${lines(p.list)}`).join('\n\n') + `\n\n■ 전체\n${lines(list)}`
+        : lines(list);
+      const txt = `[BLACK PAPER ${tab === 'all' ? '통합' : teamName(+tab)} 주문]\n${body}\n총 ${list.length}잔 / ${won(total)}`;
+      navigator.clipboard.writeText(txt).then(() => alert('복사했어요\n\n' + txt), () => prompt('아래 내용을 복사하세요', txt));
+    };
+  }
+
+  /* 2026-10-28 요청: 미리 넣은 명단과 주문자 이름을 대조 — 띄어쓰기 차이는 같은 사람으로 본다 */
+  /*
+   * 명단 대조 (2026-10-28). 띄어쓰기·괄호·기호는 무시한다.
+   * 동명이인을 "홍길동(생명과학)", "홍길동(영어)"처럼 괄호로 구분해 두면, 주문자가 "홍길동생명",
+   * "홍길동 영어", "홍길동(생과)"처럼 적어도 이름 뒤 글자가 괄호 안 글자 순서대로 들어 있으면 같은 사람으로 본다.
+   * 괄호 없이 "홍길동"만 적었는데 명단에 홍길동가 여럿이면 누구인지 모르니 "동명이인 확인"으로 따로 보여준다.
+   */
+  const clean = s => String(s).replace(/[\s()（）\[\]{}·.,_\-\/]+/g, '').toLowerCase();
+  const parseName = n => { const m = String(n).match(/^(.*?)\s*[(（\[](.*?)[)）\]]\s*$/); return m ? { base: clean(m[1]), tag: clean(m[2]) } : { base: clean(n), tag: '' }; };
+  const subseq = (a, b) => { let i = 0; for (const ch of b) if (ch === a[i]) i++; return i === a.length; };
+  /** 주문자 이름 → 명단 번호, 없으면 -1, 동명이인이라 못 정하면 -2 */
+  function matchRoster(name, roster) {
+    const o = clean(name), ps = roster.map(parseName);
+    const exact = roster.findIndex(r => clean(r) === o);
+    if (exact >= 0) return exact;
+    const hits = [];
+    ps.forEach((p, i) => {
+      if (!p.base || !o.startsWith(p.base)) return;
+      const rem = o.slice(p.base.length);
+      if (rem === '' && p.tag) hits.push({ i, weak: true });          // "홍길동"만 적음
+      else if (rem && p.tag && subseq(rem, p.tag)) hits.push({ i });  // "홍길동생명" ↔ 홍길동(생명과학)
+    });
+    const strong = hits.filter(h => !h.weak);
+    if (strong.length === 1) return strong[0].i;
+    if (strong.length > 1) return -2;
+    if (hits.length === 1) return hits[0].i;   // 명단에 그 이름이 한 명뿐이면 괄호 없이 적어도 인정
+    return hits.length > 1 ? -2 : -1;
+  }
+  function rosterHtml() {
+    const teams = tab === 'all' || tab === '0' ? [1, 2] : [+tab];
+    const all = [1, 2].flatMap(t => (D.roster[t] || []).map((n, i) => ({ t, i, n })));
+    const got = { 1: (D.roster[1] || []).map(() => []), 2: (D.roster[2] || []).map(() => []) }, outside = [], unsure = [];
+    D.orders.forEach(o => {
+      // 주문의 팀 명단에서 먼저 찾고(양쪽에 같은 이름이 있어도 맞게), 없으면 두 명단 전체에서
+      if (o.team) { const i = matchRoster(o.name, D.roster[o.team] || []); if (i >= 0) { got[o.team][i].push(o.name); return; } }
+      const k = matchRoster(o.name, all.map(x => x.n));
+      if (k >= 0) got[all[k].t][all[k].i].push(o.name); else (k === -2 ? unsure : outside).push(o.name);
+    });
+    const uniq = a => [...new Set(a)];
+    const out = uniq(outside), uns = uniq(unsure);
+    const blocks = teams.map(t => {
+      const roster = D.roster[t] || [];
+      const yes = roster.map((n, i) => ({ n, i })).filter(x => got[t][x.i].length), no = roster.filter((n, i) => !got[t][i].length);
+      const head = `<div class="ln"><b>${teamName(t)}</b><span>명단 ${roster.length}명 · <span style="color:var(--ok)">신청 ${yes.length}</span> · <span style="color:var(--danger)">미신청 ${no.length}</span></span>
+        <button class="mini" data-roster="${t}">명단 ${roster.length ? '편집' : '넣기'}</button></div>`;
+      if (!roster.length) return head + '<p class="note">명단을 넣으면 이름으로 선발/후발을 자동 구분해요. 동명이인은 홍길동(영어)처럼 괄호로 구분해 주세요.</p>';
+      return head
+        + (no.length ? `<div class="chips" style="margin-bottom:6px">${no.map(n => `<span class="chip no">✕ ${esc(n)}</span>`).join('')}</div>` : '<p class="note" style="color:var(--ok)">모두 신청했어요 🎉</p>')
+        + `<div class="chips" style="margin-bottom:6px">${yes.map(({ n, i }) => {
+            const typed = uniq(got[t][i]).filter(x => clean(x) !== clean(n));
+            return `<span class="chip yes">✓ ${esc(n)}${typed.length ? ` <i>← ${esc(typed.join(', '))}</i>` : ''}${got[t][i].length > 1 ? ` <i>${got[t][i].length}잔</i>` : ''}</span>`; }).join('')}</div>`;
+    }).join('');
+    if (!out.length && !uns.length) return blocks;
+    return blocks + `<div class="ln"><b style="color:var(--yellow)">확인 필요 ${out.length + uns.length}</b></div><div class="chips">`
+      + uns.map(n => `<span class="chip out">? ${esc(n)} <i>동명이인 — 누구인지 확인</i></span>`).join('')
+      + out.map(n => `<span class="chip out" title="명단에 없는 이름 — 오타인지 확인">? ${esc(n)}</span>`).join('')
+      + '</div><p class="note">노란색 = 명단과 맞춰지지 않은 이름(오타·동명이인·명단 밖). 개인별 목록에서 [수정]으로 이름을 명단과 같게 고치면 대조돼요.</p>';
+  }
+  function editRoster(t) {
+    editing = true;
+    $('mbox').innerHTML = `<h3>${teamName(t)} 명단</h3><p class="note">한 줄에 한 명씩 (쉼표로 구분해도 돼요)</p>
+      <textarea id="rText" placeholder="홍길동\n김철수\n이영희">${esc((D.roster[t] || []).join('\n'))}</textarea>
+      <div class="acts"><button class="btn ghost" id="rCancel">취소</button><button class="btn" id="rSave">저장</button></div>`;
+    $('modal').classList.add('show');
+    const close = () => { $('modal').classList.remove('show'); editing = false; };
+    $('rCancel').onclick = close;
+    $('rSave').onclick = async () => {
+      const names = $('rText').value.split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
+      try { await api({ action: 'set_roster', team: t, names }); close(); load(); } catch (e) {}
+    };
+  }
+
+  function edit(o) {
+    editing = true;
+    const cur = o || { team: 0, name: '', item: D.menu[0].id, temp: 'ICE', shot: 0, memo: '' };
+    $('mbox').innerHTML = `<h3>${o ? '주문 수정' : '주문 추가'}</h3>
+      <div class="r2"><div><label>구분</label><select id="eTeam">${[0, 1, 2].map(t => `<option value="${t}" ${cur.team === t ? 'selected' : ''}>${t ? teamName(t) : '자동 (명단에서 찾기)'}</option>`).join('')}</select></div>
+        <div><label>성함</label><input id="eName" maxlength="20" value="${esc(cur.name)}"></div></div>
+      <label>음료</label><select id="eItem">${D.menu.map(m => `<option value="${m.id}" ${cur.item === m.id ? 'selected' : ''}>[${m.cat}] ${esc(m.name)}</option>`).join('')}</select>
+      <div class="r2"><div><label>온도</label><select id="eTemp"></select></div><div><label>샷 추가</label><select id="eShot"><option value="0">없음</option><option value="1">+${D.shot_price}원</option></select></div></div>
+      <label>메모 (선택)</label><input id="eMemo" maxlength="100" value="${esc(cur.memo || '')}" placeholder="예) 얼음 적게">
+      <p class="big" id="ePrice" style="margin-top:14px"></p>
+      <div class="acts"><button class="btn ghost" id="eCancel">취소</button><button class="btn" id="eSave">저장</button></div>`;
+    $('modal').classList.add('show');
+    const sync = keep => {
+      const m = menuOf($('eItem').value), t = keep || $('eTemp').value;
+      $('eTemp').innerHTML = [['ICE', m.ice], ['HOT', m.hot]].filter(x => x[1] != null).map(([k]) => `<option value="${k}">${k === 'ICE' ? '아이스 (COLD)' : '따뜻한 (HOT)'}</option>`).join('');
+      if ([...$('eTemp').options].some(x => x.value === t)) $('eTemp').value = t;
+      $('eShot').disabled = !m.shot; if (!m.shot) $('eShot').value = '0';
+      const p = ($('eTemp').value === 'ICE' ? m.ice : m.hot) + (+$('eShot').value ? D.shot_price : 0);
+      $('ePrice').textContent = won(p);
+    };
+    $('eShot').value = String(cur.shot ? 1 : 0);
+    sync(cur.temp);
+    $('eItem').onchange = () => sync(); $('eTemp').onchange = () => sync(); $('eShot').onchange = () => sync();
+    const close = () => { $('modal').classList.remove('show'); editing = false; };
+    $('eCancel').onclick = close;
+    $('eSave').onclick = async () => {
+      const body = { action: o ? 'update' : 'add', id: o?.id, team: +$('eTeam').value, name: $('eName').value.trim(), item: $('eItem').value,
+        temp: $('eTemp').value, shot: $('eShot').value === '1', memo: $('eMemo').value.trim() };
+      if (!body.name) return alert('성함을 입력해 주세요');
+      try { await api(body); close(); load(); } catch (e) {}
+    };
+  }
+
+  load();
+  setInterval(load, 15000);
+})();
+</script>
+</body>
+</html>
