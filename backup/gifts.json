@@ -2,7 +2,7 @@
     {
         "sort_order": 1,
         "name": "일비아 고체탈취제 2개+전용가죽홀더",
-        "total": 5,
+        "total": 3,
         "default_max": 2,
         "image": "present-img/gift01.jpg"
     },
@@ -16,7 +16,7 @@
     {
         "sort_order": 3,
         "name": "힐카트테일즈 티 선물세트 마스터컬렉션 14종",
-        "total": 8,
+        "total": 3,
         "default_max": 2,
         "image": "present-img/gift03.jpg"
     },
@@ -51,7 +51,7 @@
     {
         "sort_order": 8,
         "name": "진도향 국산참기름 300ml",
-        "total": 10,
+        "total": 12,
         "default_max": 2,
         "image": "present-img/gift08.jpg"
     },
@@ -64,13 +64,20 @@
     },
     {
         "sort_order": 10,
+        "name": "올리브영 상품권 3만원",
+        "total": 5,
+        "default_max": 2,
+        "image": "present-img/gift09b.jpg"
+    },
+    {
+        "sort_order": 11,
         "name": "준마이 북극곰의 눈물(일본 히로시마 청주 720ml/14%) + 도자기잔 2입",
         "total": 2,
         "default_max": 2,
         "image": "present-img/gift10.jpg"
     },
     {
-        "sort_order": 11,
+        "sort_order": 12,
         "name": "오아 2in1 차량용/휴대용 무선 청소기",
         "total": 2,
         "default_max": 2,
