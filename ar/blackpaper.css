@@ -18,7 +18,7 @@ body {
 button, input, select, textarea { font-family: inherit; }
 
 .board {
-  max-width: 640px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px 130px; min-height: 100vh;
+  max-width: 640px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px 190px; min-height: 100vh;
   background:
     radial-gradient(ellipse at 75% 10%, rgba(255,255,255,.06), transparent 45%),
     radial-gradient(ellipse at 15% 85%, rgba(255,255,255,.035), transparent 50%),
@@ -135,3 +135,18 @@ button, input, select, textarea { font-family: inherit; }
 .dl b { color: var(--yellow); }
 .dl.soon { border-color: var(--danger); }
 .dl.soon b { color: var(--danger); }
+
+/* 2026-12-01: 컵 선택(아래 막대) + 한정 메뉴(품절 표시) */
+.bar { background: #0e0e0e; }
+.cups { max-width: 640px; margin: 0 auto 9px; display: flex; align-items: center; gap: 6px; }
+.cups span { font-size: 13px; font-weight: 800; color: var(--yellow); margin-right: 2px; white-space: nowrap; }
+.cups button { flex: 1; min-width: 0; min-height: 42px; padding: 0 6px; font-size: 14.5px; font-weight: 700; color: var(--ink); background: #151514; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.cups button.on { background: var(--yellow); border-color: var(--yellow); color: #141414; font-weight: 800; }
+.row .nm .stock { display: inline-block; margin-top: 5px; font-size: 12px; font-weight: 800; color: var(--yellow); border: 1px solid var(--yellow); border-radius: 999px; padding: 2px 9px; }
+.row .nm .stock.out { color: var(--danger); border-color: var(--danger); }
+.pc:disabled { cursor: default; transform: none; }
+.pc.soldout { opacity: .3; text-decoration: line-through; }
+/* 신청 시작 전: 메뉴만 보기 */
+.dl.wait { border: 1.5px solid var(--yellow); font-size: 15px; line-height: 1.6; }
+.viewonly .cups, .viewonly .shotrow { display: none; }
+.mo .mt .nocup { display: block; font-size: 12.5px; font-weight: 700; color: var(--danger); }

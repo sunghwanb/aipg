@@ -2,6 +2,10 @@
 export const TEAMS = { 1: '상일여고 선발대', 2: '상일여고 후발대' };
 export const NO_TEAM = '미분류';
 export const SHOT_PRICE = 500;
+/** 이용 방식. 주문자는 반드시 고르고, 이전 주문과 관리자 입력은 ''(미선택)도 된다 */
+export const CUPS = { paper: '일회용컵 - TAKEOUT', glass: '유리(머그)잔 - 카페' };
+/** 한정 메뉴: 메뉴 id → 선발·후발 합쳐 받을 수 있는 잔 수. firestore.rules의 bpLimit과 같게 맞출 것 */
+export const LIMITS = { beol: 15 };
 
 // [id, 카테고리, 이름, ICE가격|null, HOT가격|null, 샷추가 가능, 설명]
 export const MENU = [
@@ -82,13 +86,47 @@ export function teamOf(name, rosters) {
 export const kstMillis = v => new Date(v.replace(' ', 'T') + (v.length <= 16 ? ':00' : '') + '+09:00').getTime();
 export const kstText = ms => new Date(ms + 9 * 36e5).toISOString().replace('T', ' ').slice(0, 19);
 
-export const emptyConfig = () => ({ names: [], deadline: {}, open: { 1: true, 2: true }, closeAt: { 1: '', 2: '' }, closeTs: { 1: null, 2: null } });
+export const emptyConfig = () => ({
+  names: [], deadline: {}, open: { 1: true, 2: true },
+  openAt: { 1: '', 2: '' }, openTs: { 1: null, 2: null },
+  closeAt: { 1: '', 2: '' }, closeTs: { 1: null, 2: null }
+});
 
-/** 실제로 지금 주문/수정을 받는지: 스위치가 켜져 있고 자동 마감 시각 전 */
-export function isOpen(config, team, now = Date.now()) {
-  const c = config.closeAt[team];
-  return !!config.open[team] && (!c || now < kstMillis(c));
+/** 이용 방식 값 검증. 주문자는 required */
+export function cleanCup(value, required) {
+  const c = typeof value === 'string' ? value : '';
+  if (CUPS[c] || (!c && !required)) return c;
+  throw new Error('일회용컵(TAKEOUT) / 유리(머그)잔(카페) 중에서 골라 주세요. 고르는 칸이 안 보이면 새로고침해 주세요.');
 }
+
+/** 지금 상태: 'closed'(스위치 꺼짐·마감 지남) / 'before'(신청 시작 전 — 메뉴만 보임) / 'open' */
+export function stateOf(config, team, now = Date.now()) {
+  if (!config.open[team]) return 'closed';
+  const c = config.closeAt[team];
+  if (c && now >= kstMillis(c)) return 'closed';
+  const o = config.openAt[team];
+  return o && now < kstMillis(o) ? 'before' : 'open';
+}
+
+/** 실제로 지금 주문/수정을 받는지: 스위치가 켜져 있고 시작 시각 후, 마감 시각 전 */
+export const isOpen = (config, team, now = Date.now()) => stateOf(config, team, now) === 'open';
+
+/** 주문을 받지 않을 때 보여줄 안내. 시작 전이면 시작 시각을 알려 준다 */
+export function refusal(config, teams, closed) {
+  const list = [...new Set(teams.flatMap(t => (TEAMS[t] ? [t] : [1, 2])))];
+  const starts = list.filter(t => stateOf(config, t) === 'before').map(t => config.openAt[t]).sort();
+  if (!starts.length) return closed;
+  const d = new Date(kstMillis(starts[0]) + 9 * 36e5), p = n => String(n).padStart(2, '0');
+  return `아직 신청 시작 전이에요. ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}부터 신청할 수 있어요.`;
+}
+
+/** 한정 메뉴의 남은 잔 수(한정이 아니면 null). counts = 지금까지 잡힌 잔 수 {메뉴id: n} */
+export const leftOf = (id, counts) => (LIMITS[id] == null ? null : Math.max(0, LIMITS[id] - (counts[id] || 0)));
+
+/** 화면에 내려줄 메뉴: limit/left를 붙인다 */
+export const menuWithStock = counts => MENU.map(m => ({ ...m, limit: LIMITS[m.id] ?? null, left: leftOf(m.id, counts) }));
+
+export const soldOutMessage = id => `${menuOf(id).name}는 ${LIMITS[id]}잔 한정인데 품절됐어요. 다른 음료를 골라 주세요.`;
 
 /** 미분류(0)는 한 팀이라도 열려 있으면 받는다 */
 export const canOrder = (config, team, now = Date.now()) =>

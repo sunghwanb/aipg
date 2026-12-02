@@ -20,8 +20,11 @@ service cloud.firestore {
     match /bpAdmin/{id}       { allow read, write: if isClubAdmin(); }
 
     // ----- 음료 주문 -----
+    // 스위치가 켜져 있고, 시작 시각(openTs, 없을 수 있음) 이후, 마감 시각(closeTs) 이전
     function bpTeamOpen(c, t) {
-      return c.open[t] == true && (c.closeTs[t] == null || request.time < c.closeTs[t]);
+      return c.open[t] == true
+        && (!('openTs' in c) || c.openTs[t] == null || request.time >= c.openTs[t])
+        && (c.closeTs[t] == null || request.time < c.closeTs[t]);
     }
     function bpWindowOpen(c, t) {
       return t == 0 ? (bpTeamOpen(c, '1') || bpTeamOpen(c, '2')) : bpTeamOpen(c, string(t));
@@ -32,13 +35,38 @@ service cloud.firestore {
       return !exists(path) || bpWindowOpen(get(path).data, team != 0 ? team : get(path).data.deadline.get(name, 0));
     }
     function bpValid(d) {
-      return d.keys().hasOnly(['uid', 'name', 'item', 'temp', 'shot', 'team', 'picked', 'memo', 'createdAt', 'updatedAt'])
+      return d.keys().hasOnly(['uid', 'name', 'item', 'temp', 'shot', 'cup', 'team', 'picked', 'memo', 'createdAt', 'updatedAt'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
         && d.item is string && d.item.size() <= 30
         && d.temp in ['ICE', 'HOT']
         && d.shot is bool
+        && d.cup in ['paper', 'glass']
         && d.team in [0, 1, 2]
         && d.updatedAt == request.time;
+    }
+
+    // ----- 한정 메뉴 (bp-core.js의 LIMITS와 같게). 메뉴를 더 한정하려면 여기와 bpStepOk의 키도 함께 고친다 -----
+    function bpLimit(item) { return {'beol': 15}.get(item, 1000000); }
+    // 한정 메뉴를 새로 잡는 쓰기는 같은 쓰기 묶음 안에서 카운터(bpStock/count)가 한도 이하로, 줄지 않게 저장돼야 한다
+    function bpStockGain(item) {
+      let p = /databases/$(database)/documents/bpStock/count;
+      return bpLimit(item) == 1000000
+        || ((existsAfter(p) ? getAfter(p).data.get(item, 0) : 0) <= bpLimit(item)
+          && (existsAfter(p) ? getAfter(p).data.get(item, 0) : 0) >= (exists(p) ? get(p).data.get(item, 0) : 0));
+    }
+    // 카운터는 한 번에 1씩만, 0~한도 사이에서 바뀐다
+    function bpStepOk(before, d) {
+      return d.keys().hasOnly(['beol'])
+        && d.get('beol', 0) is int
+        && d.get('beol', 0) >= 0 && d.get('beol', 0) <= bpLimit('beol')
+        && d.get('beol', 0) - before <= 1 && before - d.get('beol', 0) <= 1;
+    }
+
+    match /bpStock/{id} {
+      allow read: if true;
+      allow create: if isClubAdmin() || (clubSignedIn() && id == 'count' && bpStepOk(0, request.resource.data));
+      allow update: if isClubAdmin() || (clubSignedIn() && id == 'count' && bpStepOk(resource.data.get('beol', 0), request.resource.data));
+      allow delete: if isClubAdmin();
     }
 
     match /bpOrders/{orderId} {
@@ -52,16 +80,18 @@ service cloud.firestore {
         && request.resource.data.picked == false
         && request.resource.data.memo == ''
         && request.resource.data.createdAt == request.time
-        && bpCanOrder(request.resource.data.name, 0));
+        && bpCanOrder(request.resource.data.name, 0)
+        && bpStockGain(request.resource.data.item));
 
       allow update: if isClubAdmin() || (clubSignedIn()
         && resource.data.uid == request.auth.uid
         && bpValid(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'item', 'temp', 'shot', 'team', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'item', 'temp', 'shot', 'cup', 'team', 'updatedAt'])
         && (request.resource.data.team == resource.data.team || request.resource.data.team == 0)
         && resource.data.picked == false
         && bpCanOrder(resource.data.name, resource.data.team)
-        && bpCanOrder(request.resource.data.name, request.resource.data.team));
+        && bpCanOrder(request.resource.data.name, request.resource.data.team)
+        && (request.resource.data.item == resource.data.item || bpStockGain(request.resource.data.item)));
 
       allow delete: if isClubAdmin() || (clubSignedIn()
         && resource.data.uid == request.auth.uid
