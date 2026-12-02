@@ -60,14 +60,14 @@
         "name": "배달의 민족 상품권 3만원",
         "total": 5,
         "default_max": 2,
-        "image": "present-img/gift09.jpg"
+        "image": "present-img/gift09b.jpg"
     },
     {
         "sort_order": 10,
         "name": "올리브영 상품권 3만원",
         "total": 5,
         "default_max": 2,
-        "image": "present-img/gift09b.jpg"
+        "image": "present-img/gift12.jpg"
     },
     {
         "sort_order": 11,
