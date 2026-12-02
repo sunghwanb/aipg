@@ -2,7 +2,38 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ※ 이미 쓰는 규칙(index.html의 quizResults 등)은 지우지 말고, 아래 내용을 그 규칙 안에 "추가"하세요.
+    // 이 파일 전체를 Firebase 콘솔 > Firestore > 규칙에 붙여 넣고 게시한다.
+    // 단, 아래 quizResults의 교사 이메일 자리(교사_이메일@example.com)는 실제 주소로 바꿔 넣을 것.
+
+    // ===== 곱셈 퀴즈 (index.html) =====
+    match /quizResults/{doc} {
+
+      // 저장: 로그인(익명 포함)한 사용자가 자기 uid로, 정해진 형식만 허용
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(
+             ['uid','nickname','score','total','maxDan','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 1
+        && request.resource.data.nickname.size() <= 10
+        && request.resource.data.score is int
+        && request.resource.data.total is int
+        && request.resource.data.maxDan is int
+        && request.resource.data.total >= 5
+        && request.resource.data.total <= 10
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= request.resource.data.total
+        && request.resource.data.maxDan >= 2
+        && request.resource.data.maxDan <= 9
+        && request.resource.data.createdAt == request.time;
+
+      // 읽기: 내 기록 또는 교사 계정
+      allow read: if request.auth != null
+        && (resource.data.uid == request.auth.uid
+            || request.auth.token.email == "교사_이메일@example.com");
+
+      allow update, delete: if false;
+    }
 
     // ===== 상일여고 친목회 (ar/) =====
     function clubSignedIn() { return request.auth != null; }
@@ -97,6 +128,11 @@ service cloud.firestore {
         && resource.data.uid == request.auth.uid
         && resource.data.picked == false
         && bpCanOrder(resource.data.name, resource.data.team));
+    }
+
+    // 그 외 모든 경로는 차단
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

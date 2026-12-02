@@ -13,7 +13,7 @@ GitHub Pages는 PHP를 실행하지 못하므로, 서버 역할은 Firebase(`ind
 1. **Authentication → 로그인 방법**: `익명`과 `이메일/비밀번호`를 켭니다.
 2. **Authentication → 사용자 → 사용자 추가**: 관리자 계정을 만들고 **사용자 UID**를 복사합니다.
 3. **Firestore Database → 데이터 → 컬렉션 시작**: 컬렉션 ID `admins`, 문서 ID는 복사한 UID. 필드는 아무거나 하나(예: `name`)를 넣습니다.
-4. **Firestore Database → 규칙**: 지금 있는 규칙은 지우지 말고, `firestore.rules`에서 `===== 상일여고 친목회 =====` 아래의 내용을 `match /databases/{database}/documents {` 안에 붙여 넣고 **게시**합니다.
+4. **Firestore Database → 규칙**: `firestore.rules` 전체(퀴즈 규칙 포함)로 교체하고 **게시**합니다. 퀴즈 규칙의 교사 이메일 자리(`교사_이메일@example.com`)는 실제 주소로 바꿔 넣으세요.
 5. 음료 주문 관리자 화면에 로그인해 명단과 신청 시작·마감 시각을 넣습니다.
    - 한정 메뉴(지금은 뻘 라떼 15잔)는 `bpStock/count` 문서의 숫자로 남은 잔 수를 셉니다. 관리자 화면에 "손님 화면의 남은 잔 수가 실제 주문과 달라요"가 보이면 **[실제 주문 수에 맞추기]**를 한 번 눌러 주세요(규칙을 새로 올린 직후, 또는 이미 주문이 있을 때 필요합니다).
    - 한정 수량을 바꾸려면 `ar/bp-core.js`의 `LIMITS`와 `firestore.rules`의 `bpLimit`(그리고 `bpStepOk`의 키)을 함께 고칩니다.
